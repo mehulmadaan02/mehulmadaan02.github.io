@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import StyledComponentsRegistry from "./registry";
+import { AppThemeProvider } from "./context/ThemeContext";
+import GlobalStyles from "./components/GlobalStyles";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +17,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
+        <StyledComponentsRegistry>
+          <AppThemeProvider>
+            <GlobalStyles />
+            {children}
+          </AppThemeProvider>
+        </StyledComponentsRegistry>
       </body>
     </html>
   );
