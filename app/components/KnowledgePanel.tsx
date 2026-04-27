@@ -154,8 +154,6 @@ export default function KnowledgePanel() {
           {knowledgePanel.location}
         </MetaRow>
         <MetaRow>
-          <Calendar size={14} />
-          Born {knowledgePanel.born}
         </MetaRow>
 
         <Divider />

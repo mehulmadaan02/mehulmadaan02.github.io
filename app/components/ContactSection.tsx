@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import styled from "styled-components";
 import { Mail, Briefcase, MapPin, Phone, Send } from "lucide-react";
+import { useForm, ValidationError } from "@formspree/react";
 import { portfolio } from "../data";
 import {
   ResultCard,
@@ -118,13 +118,16 @@ const SubmitBtn = styled.button<{ $loading?: boolean }>`
   }
 `;
 
-const StatusMsg = styled.p<{ $ok: boolean }>`
-  font-size: 13px;
-  color: ${({ $ok }) => ($ok ? "#1e8e3e" : "#d93025")};
-  padding: 8px 12px;
+const SuccessMsg = styled.p`
+  font-size: 14px;
+  color: #1e8e3e;
+  padding: 12px 16px;
   border-radius: 6px;
-  background: ${({ $ok }) => ($ok ? "#e6f4ea" : "#fce8e6")};
+  background: #e6f4ea;
+  line-height: 1.5;
 `;
+
+const errorStyle = { fontSize: "12px", color: "#d93025" } as const;
 
 // ── Contact detail row ────────────────────────────────────────────────────────
 
@@ -154,43 +157,7 @@ const DetailItem = styled.a`
 
 export default function ContactSection() {
   const { name, links, contact } = portfolio;
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!contact.formspreeId) {
-      // Fallback: open mailto
-      window.location.href = `mailto:${links.email}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(`Name: ${form.name}\n\n${form.message}`)}`;
-      return;
-    }
-
-    setLoading(true);
-    setStatus(null);
-    try {
-      const res = await fetch(`https://formspree.io/f/${contact.formspreeId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(form),
-      });
-      if (res.ok) {
-        setStatus({ ok: true, msg: "Message sent! I'll get back to you soon." });
-        setForm({ name: "", email: "", subject: "", message: "" });
-      } else {
-        setStatus({ ok: false, msg: "Something went wrong. Please try emailing me directly." });
-      }
-    } catch {
-      setStatus({ ok: false, msg: "Network error. Please try again." });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [state, handleSubmit] = useForm(contact.formspreeId);
 
   return (
     <>
@@ -235,36 +202,39 @@ export default function ContactSection() {
       {/* Contact form */}
       <FormCard>
         <FormTitle>Send a message</FormTitle>
-        {!contact.formspreeId && (
-          <StatusMsg $ok={false} style={{ marginBottom: 14 }}>
-            No Formspree ID set — submitting will open your email client. Add your Formspree ID in <code>data.ts</code> for direct form submission.
-          </StatusMsg>
+
+        {state.succeeded ? (
+          <SuccessMsg>Message sent! I&apos;ll get back to you soon.</SuccessMsg>
+        ) : (
+          <Form onSubmit={handleSubmit}>
+            <Row>
+              <Group>
+                <Label htmlFor="name">Your name</Label>
+                <Input id="name" name="name" placeholder="Jane Smith" required />
+                <ValidationError field="name" errors={state.errors} prefix="" style={errorStyle} />
+              </Group>
+              <Group>
+                <Label htmlFor="email">Your email</Label>
+                <Input id="email" name="email" type="email" placeholder="jane@example.com" required />
+                <ValidationError field="email" errors={state.errors} prefix="" style={errorStyle} />
+              </Group>
+            </Row>
+            <Group>
+              <Label htmlFor="subject">Subject</Label>
+              <Input id="subject" name="subject" placeholder="What's this about?" required />
+              <ValidationError field="subject" errors={state.errors} prefix="" style={errorStyle} />
+            </Group>
+            <Group>
+              <Label htmlFor="message">Message</Label>
+              <Textarea id="message" name="message" placeholder="Write your message here..." required />
+              <ValidationError field="message" errors={state.errors} prefix="" style={errorStyle} />
+            </Group>
+            <SubmitBtn type="submit" $loading={state.submitting} disabled={state.submitting}>
+              <Send size={14} />
+              {state.submitting ? "Sending…" : "Send message"}
+            </SubmitBtn>
+          </Form>
         )}
-        <Form onSubmit={handleSubmit}>
-          <Row>
-            <Group>
-              <Label htmlFor="name">Your name</Label>
-              <Input id="name" name="name" placeholder="Jane Smith" value={form.name} onChange={handleChange} required />
-            </Group>
-            <Group>
-              <Label htmlFor="email">Your email</Label>
-              <Input id="email" name="email" type="email" placeholder="jane@example.com" value={form.email} onChange={handleChange} required />
-            </Group>
-          </Row>
-          <Group>
-            <Label htmlFor="subject">Subject</Label>
-            <Input id="subject" name="subject" placeholder="What's this about?" value={form.subject} onChange={handleChange} required />
-          </Group>
-          <Group>
-            <Label htmlFor="message">Message</Label>
-            <Textarea id="message" name="message" placeholder="Write your message here..." value={form.message} onChange={handleChange} required />
-          </Group>
-          {status && <StatusMsg $ok={status.ok}>{status.msg}</StatusMsg>}
-          <SubmitBtn type="submit" $loading={loading} disabled={loading}>
-            <Send size={14} />
-            {loading ? "Sending…" : "Send message"}
-          </SubmitBtn>
-        </Form>
       </FormCard>
     </>
   );

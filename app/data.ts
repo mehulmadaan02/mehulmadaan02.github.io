@@ -16,7 +16,6 @@ export const portfolio = {
   // ── Knowledge Panel (right-side card on "All" tab) ───────────────────────
   knowledgePanel: {
     image: "/images/profile.jpeg",
-    born: "August 02, 2000",
     location: "London, United Kingdom",
     nationality: "Indian",
     summary:
@@ -162,10 +161,26 @@ export const portfolio = {
   // ── Education ────────────────────────────────────────────────────────────
   education: [
     {
-      school: "University Name",
-      degree: "B.S. Computer Science",
-      period: "2020 – 2024",
-      url: "https://university.edu",
+      school: "University of Warwick",
+      degree: "MSc. Computer Science",
+      period: "2024 – 2025",
+      url: "https://warwick.ac.uk",
+      description: [
+        "Recipient of the 2024 UK-India TOEFL Scholarship",
+        "Modules - Data Analytics, Data Mining, Image and Video Analysis, NLP, High Performance Computing, Advanced Computer Security, Sensor Networks and Mobile Data Communication, Foundation of Computing, Research Methods.",
+        "Dissertation - Leveraging Large Language Models for Automated Radiology Report Generation for Chest X-Ray images.",
+      ],
+    },
+    {
+      school: "Guru Gobind Singh Indraprastha University",
+      degree: "B.Tech Electronics and Communication Engineering",
+      period: "2018 – 2022",
+      url: "https://ggsipu.ac.in",
+      description: [
+        "CGPA: 8.09.",
+        "Eighth Semester Class Topper - SGPA - 9.875 - Dept. of ECE.",
+        "Best Major Project - \"Handwriting Generation and Synthesis using RNNs\" - Dept. of ECE.",
+      ],
     },
   ],
 
@@ -182,10 +197,10 @@ export const portfolio = {
 
   // ── Contact ──────────────────────────────────────────────────────────────
   contact: {
-    phone: "+1 (555) 000-0000",
-    location: "City, Country",
+    phone: "+44 7741545054",
+    location: "London, United Kingdom",
     // Sign up at https://formspree.io → create a form → paste the form ID below.
     // e.g. if your endpoint is https://formspree.io/f/abcdefgh, set this to "abcdefgh"
-    formspreeId: "",
+    formspreeId: "xaqagndk",
   },
 };

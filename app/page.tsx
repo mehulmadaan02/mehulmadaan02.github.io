@@ -12,7 +12,6 @@ import {
   LayoutGrid,
   Sun,
   Moon,
-  UserCircle,
   ExternalLink,
   Terminal,
   Layers,
@@ -359,6 +358,7 @@ export default function Home() {
                       {edu.degree} — {edu.school}
                       <ExternalLink size={14} />
                     </ResultTitle>
+                    {edu.description && <Description value={edu.description} />}
                   </ResultCard>
                 ))}
               </>
